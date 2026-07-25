@@ -1,0 +1,48 @@
+\NeedsTeXFormat{LaTeX2e}[1994/06/01]
+\ProvidesPackage{COAstyle}
+
+  %\documentclass[12pt]{article}
+  \RequirePackage{setspace}
+  \RequirePackage{amsmath}
+  \RequirePackage{mathtools}
+  \RequirePackage{ amssymb }
+  % \RequirePackage{filecontents}
+  \RequirePackage[margin=1in]{geometry}
+  \RequirePackage{blindtext,graphicx}
+  \RequirePackage[colorlinks=true]{hyperref}
+  \hypersetup{linkcolor=blue}
+  \RequirePackage[absolute]{textpos}
+  \setlength{\TPHorizModule}{1cm}
+  \setlength{\TPVertModule}{1cm}
+  \RequirePackage{cite}
+  \RequirePackage[page,toc,titletoc,title]{appendix}
+  \RequirePackage{physics}
+  \RequirePackage{slashed}
+  \RequirePackage{simpler-wick}
+  \RequirePackage{cancel}
+  \RequirePackage{xcolor}
+  \RequirePackage{titling}
+  \RequirePackage{braket}
+  \RequirePackage{textcomp}
+
+  %Disable errors related to hyperlinks
+  % \PassOptionsToPackage{unicode}{hyperref}
+  % \PassOptionsToPackage{naturalnames}{hyperref}
+  % \hypersetup{pdfauthor={Can Onur Akyuz}}
+  
+  
+  %Custom Commands
+  \newcommand{\nn}{\nonumber \\}
+  % \newcommand{\non}{\nonumber \\}
+  \newcommand{\mL}{\mathcal{L}}
+  \newcommand{\mD}{\mathcal{D}}
+  \newcommand{\textred}[1]{\textcolor{red}{#1}}
+  \newcommand{\vtov}[1]{\langle 0 |\text{T} #1 | 0 \rangle}
+  \newcommand{\pd}{\partial}
+  \DeclareMathOperator{\sgn}{sgn}
+  \allowdisplaybreaks
+  \predate{}
+  \postdate{}
+  \author{Can Onur Akyuz}
+
+\endinput
