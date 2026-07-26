@@ -653,10 +653,110 @@ which directly generalizes to
 \end{align}
 for all $n\geq0$. Therefore, the error decreases monotonically as $n$ increases. The same argument holds also for $\hat{\sigma} > \sigma^*$ and we see that choosing $\sigma_0 = \hat{\sigma}$, we are guaranteed convergence.
 
+\section{Finite Difference Methods}
 
+In this section we will cover the Finite Difference Method (FDM) for solving the Black-Scholes equation. First we review the basics through a simple 1D example.
 
+\subsection{1D Heat Equation}
 
+We consider the heat equation in 1D:
+\begin{align}
+    \frac{\partial u }{\partial t} = \frac{\partial^2 u}{\partial \partial x^2},
+\end{align}
+for the domain $0\leq x \leq L$ and $0 \leq t \leq T$. We use the initial and boudary conditions
+\begin{align}
+    u(x,0) = g(x), \quad u(0,T) = a(t), \quad u(L,t) = b(t).
+\end{align}
+The specific example we will work with is
+\begin{align}
+    g(x) = \sin \left(\frac{\pi x }{L}\right), \quad a(t) = b(t) = 0
+\end{align}
+which can be solved analytically. The general solution follows from separation of variables
+\begin{align}
+    u(x,t) = X(x)T(t)
+\end{align}
+which leads to
+\begin{align}
+    \frac{1}{T} \frac{\partial T}{\partial t} = \frac{1}{X}\frac{\partial^2 X}{\partial x} = - k^2.
+\end{align}
+The general solutions are
+\begin{align}
+    T = A e^{-k^2 t}, \quad X = B\sin (kx) + C \cos(kx),
+\end{align}
+and the boundary conditions give
+\begin{align}
+    C = 0; \quad kL = n \pi , \; n = 1,2,\dots.
+\end{align}
+Finally use the inital condition to find
+\begin{align}
+    u(x,0 ) = AB \sin \left( \frac{n\pi x}{L} \right) e^{-\frac{n^2 \pi^2}{L^2}t} = g(x) = \sin\left( \frac{\pi x}{L} \right).
+\end{align}
+This picks out $n=1$, $AB = 1$ and the final result is
+\begin{align}
+    u(x,t) = \sin \left( \frac{\pi x}{L} \right)e^{-\frac{\pi^2 }{L^2}t}.
+\end{align}
+To make things even simpler, we will choose $\pi = L$ so that
+\begin{align}
+    u(t,x) = \sin (x) e^{-t}.
+\end{align}
 
+\subsubsection{Discertization}
+
+To start with the FDM, we first discretize the domain in $N_x$ steps in the x-direction and $N_t$ in the t-direction.
+This means our domain has $(N_x+1,N_t+1)$ points and each discrete step has size $h = L/N_x$ and $k = T/N_t$.
+We will denote the discretized solution at space point $u(jh,jk)$ as $U^i_j$, with the superscript corresponding to time and subscript to space.
+In this simple example we will use forward difference in time, central difference in space (FTCS). In this scheme, the derivatives in the heat equation are approximated as
+\begin{align}
+    \frac{\partial u}{\partial t} \approx \frac{u^{i+1}_j - u^i_j }{k},
+\end{align}
+and
+\begin{align}
+    \frac{\partial^2 u }{\partial x^2 } \approx \frac{u^{i}_{j+1} - 2 u^{i}_{j} + u^i_{j-1}}{h^2}.
+\end{align}
+The second equation comes from using the forward differences of two sets of points:
+\begin{align}
+   \frac{1}{h}\left( \frac{u^{i}_{j+1} - u^{i}_{j}}{k} - \frac{u^i_{j} - u^i_{j-1}}{h}\right).
+\end{align}
+With these approximations, our discretized heat equation becomes
+\begin{align}
+     \frac{u^{i+1}_j - u^i_j }{k} = \frac{u^{i}_{j+1} - 2 u^{i}_{j} + u^i_{j-1}}{h^2}.
+\end{align}
+along with the inital condition \[u^0_j = g(jh)\] and boundary conditions \[u^i_0 = a(ik), \quad u^i_{N_x+1} = b(ik)\]
+We re-arrange the discretized equation so that the next time-step is on the left:
+\begin{align}
+    u^{i+1}_j  = \nu u^{i}_{j+1} + (1- 2\nu) u^{i}_{j} + \nu u^i_{j-1}
+\end{align}
+where $\nu = k/h^2$ is the mesh ratio.  
+
+Now given the domain-wide distribution at $t=0$, we can find the RHS to update the value of the field
+at $t=k$ and iterate until we find the solution at $t=T$. We can write the above in vector notation using
+\begin{align}
+    \mathbf{u}^i \equiv \begin{bmatrix}
+        u^i_1 \\ u^i_2 \\ \vdots \\ u^i_{N_x-1}  
+    \end{bmatrix}\in \mathbb{Re}^{N_x-1}
+\end{align}
+which spans the interior points (boundaries are set by the boundary conditions). Looking at the form of the RHS, we see that the matrix multiplying
+$\mathbf{u}^i$ must be tridiagonal:
+\begin{align}
+    K = \begin{bmatrix}
+        (1- 2 \nu) & \nu & 0 &\dots &\dots && 0 \\
+        \nu & (1-2\nu) & \nu & 0 &\ddots &&\vdots \\
+        0 & \ddots & \ddots & \ddots & \ddots && \vdots \\
+        \vdots & \ddots & \ddots & \ddots & \ddots && 0 \\
+        \vdots & \ddots & \ddots & \nu & (1-2\nu) && \nu \\
+        0 & \dots & \dots & 0 & \nu && (1-2\nu)
+    \end{bmatrix} \in \mathbb{R}^{(N_x-1)\times (N_x-1)}.
+\end{align}
+Note that the first and last rows only have two non-zero elements. This means we need an additional vector encoding the boundary conditions:
+\begin{align}
+    \mathbf{p}^i = \begin{bmatrix}
+        \nu a(ik) \\ 0 \\ \vdots \\ \vdots \\ 0 \\ \nu b(ik)
+    \end{bmatrix} \in \mathbb{R}^{N_x-1}
+\end{align}
+and so the full vector equation is 
+\begin{align}
+    \mathbf{u}^{i+1} = F \mathbf{u}^i + \mathbf{p}^i.
+\end{align}
 
 
 \pagebreak
