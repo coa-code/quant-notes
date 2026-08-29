@@ -117,7 +117,7 @@ With the identification $W(t) \sim N(0,t) \sim \sqrt{t} Z$ we recover the result
     S(t) = S_0 \exp[\left( \mu- \frac{\sigma^2}{2} \right)t + \sigma \sqrt{t} Z]
 \end{align}
 
-\section{The Black-Scholes Equation}
+\section{The Black-Sholes Equation}
 
 Having established the Geometric Brownian Motion model of the asset price, let's use that to find the fair European option price for the asset. This will lead to the famous Black-Scholes equation.
 \begin{align}
@@ -125,7 +125,7 @@ Having established the Geometric Brownian Motion model of the asset price, let's
 \end{align}
 where $V=V(t,S(t))$ is the European option price at time $t$ and once the PDE is solved, the option price at current time is found with $V(t=0,S(t=0))$.
 
-The heuristic method that we will first use will involve considering two timescales. A very small one $\delta t$ and a bigger but still overall small interval $\Delta t$. The hierarcy is:
+The heuristic method that we will first use will involve considering two timescales. A very small one $\delta t$ and a bigger but still overall small interval $\Delta t$. The hierarchy is:
 \begin{enumerate}
     \item General time $t \in [0,T]$
     \item A small interval that we will focus on $[t,t+\Delta t]$
@@ -246,7 +246,7 @@ The asset price is more like a "space" coordinate, so we need to specify two bou
 \begin{align}
     C(S=0,t) = 0 \quad \text{for all } 0\leq t \leq T.
 \end{align}
-Finally since $S$ is unbounded from above, we have a $S\to \infty$ type condition. Discounting the strike price to time $t$, this can be expressed as:
+Finally since $S$ is unbounded from above, we have an $S\to \infty$ type condition. Discounting the strike price to time $t$, this can be expressed as:
 \begin{align}
     C(S,t) \approx  S(t) - E e^{-r (T-t)},\quad \text{as }S\to \infty
 \end{align}
@@ -268,7 +268,7 @@ The first condition involves the max function which we can express using a Heavi
 \begin{align}
     C(S(T),T) = H(S(T)-E).
 \end{align}
-The PDE is a Cauchy-Euler equation and thus we can convert it to a diffusion equation. First we transform the PDE into an initial value problem with the variable transformation $\tau = T-t \Rightarrow \partial_\tau = -\partial_t$. The underlying asset then has the following solution:
+The PDE is a Cauchy-Euler equation, and thus we can convert it to a diffusion equation. First we transform the PDE into an initial value problem with the variable transformation $\tau = T-t \Rightarrow \partial_\tau = -\partial_t$. The underlying asset then has the following solution:
 \begin{align}
     S(T - \tau) = S_0 \exp[ \left( \mu - \frac{\sigma^2}{2}  \right)(T-\tau ) + \sigma \sqrt{T- \tau} Z].
 \end{align}
@@ -308,7 +308,7 @@ which gives us
 Now we have a linear PDE. Finally, to get rid of the linear derivative term, we use
 \begin{align}
     z &= y + \left( r - \frac{1}{2}\sigma^2  \right)\tau, \quad s = \tau; \nonumber \\
-    \frac{\partial }{\partial z} &= \frac{\partial}{\partial y}, \quad \frac{\partial}{\partial \tau} = \frac{\partial s}{\partial \tau} \frac{\partial }{\partial s} +  \frac{\partial z}{\partial \tau} \frac{\partial }{\partial z} = \frac{\partial}{\partial s} + \left( r - \frac{1}{2}\sigma^2 \right)\frac{\partial}{\partial z}
+    \frac{\partial }{\partial z} &= \frac{\partial}{\partial y}, \quad \frac{\partial}{\partial \tau} = \frac{\partial s}{\partial \tau} \frac{\partial }{\partial s} +  \frac{\partial z}{\partial \tau} \frac{\partial }{\partial z} = \frac{\partial}{\partial s} + \left( r - \frac{1}{2}\sigma^2 \right)\frac{\partial}{\partial z},
 \end{align}
 and we get
 \begin{align}
@@ -317,7 +317,7 @@ and we get
 \end{align}
 which is the diffusion equation with diffusion constant $D = \dfrac{1}{2}\sigma^2$. The domain of the equation is $0\leq \tau \leq T$ and $-\infty < z < \infty$.  In what follows we rename $s \to \tau$. The boundary conditions are now
 \begin{enumerate}
-    \item $C(S,0) = \max(S(0)-E ,0) \Longrightarrow u(z,0) = E\max(e^{z} - 1,0) = E(e^z-1)H(z)$\footnote{There is a subtlety here about the definition of $H(0)$ but we will ignore that},
+    \item $C(S,0) = \max(S(0)-E ,0) \Longrightarrow u(z,0) = E\max(e^{z} - 1,0) = E(e^z-1)H(z)$\footnote{There is a subtlety here about the definition of $H(0)$, but we will ignore that},
     \item $C(S=0,\tau) = 0 \quad \text{for all } 0 \leq \tau \leq T \Longrightarrow u \to 0 \text{ as } z \to -\infty$,
     \item $C(S,\tau) \approx  S - E e^{-r \tau } \text{ as }S\to \infty \Longrightarrow ue^{- r\tau} \approx z - Ee^{-r\tau} \to u \approx E(e^{z + \frac{1}{2}\sigma^2\tau} - 1) \text{ as } z \to +\infty $.
 \end{enumerate}
@@ -473,7 +473,7 @@ For a Black-Scholes call option this gives:
     \rho &= S\frac{\partial N}{\partial d_+} \frac{\partial d_+}{\partial r} + E(T-t)e^{-r(T-t)}N(d_-) - E e^{-r(T-t)}\frac{\partial N}{\partial d_-} \frac{\partial d_-}{\partial r} \nonumber \\
     &= \frac{S}{\sqrt{2 \pi}}e^{-\frac{1}{2}d_+^2}  \left[ \frac{\sqrt{T-t}}{\sigma} \right] +  E(T-t)e^{-r(T-t)}N(d_-)  - \frac{E}{\sqrt{2 \pi}} e^{-r(T-t)}e^{-\frac{1}{2}d_-^2}  \left[ \frac{\sqrt{T-t}}{\sigma} \right].
 \end{align}
-Using our previous result form the calculation of $\Delta$ calculation we cancel the first and third terms to get
+Using our previous result from the calculation of $\Delta$ calculation we cancel the first and third terms to get
 \begin{align}
     \boxed{\rho =  E(T-t)e^{-r(T-t)}N(d_-) }.
 \end{align}
@@ -503,7 +503,7 @@ In the case of a Black-Scholes call option we find
 
 \subsection{Incorporating Dividends}
 
-In the above discussion of the Black-Scholes equation, we assumed that the underlying asset does not pay dividends. One can incorporate dividends by discounting the price of the asset by the time to the dividend. This is due to the fact that the option holder is not eligible for the dividend payout. To actually implement this, consider the equivalent portfolio used in the hedging argument. There we had some amount of stock and cash, but since the holding the option does not earn dividends, we need to subtract the dividends from the equivalent portfolio somehow. This is because once the dividends are paid, the stock price is mechanically lowered by the dividend amount. Since the stock price drops at that instant, we need to have represent that by discounting the spot price at the start.
+In the above discussion of the Black-Scholes equation, we assumed that the underlying asset does not pay dividends. One can incorporate dividends by discounting the price of the asset by the time to the dividend. This is due to the fact that the option holder is not eligible for the dividend payout. To actually implement this, consider the equivalent portfolio used in the hedging argument. There we had some amount of stock and cash, but since the holding the option does not earn dividends, we need to subtract the dividends from the equivalent portfolio somehow. This is because once the dividends are paid, the stock price is mechanically lowered by the dividend amount. Since the stock price drops at that instant, we need to represent that by discounting the spot price at the start.
 
 A simple way of doing this is to assume a continuous dividend rate $q$. In this case one simply sends  $$S \to S e^{-q (T-t)}.$$ This is a simplification, appropriate for long time horizons when the discreteness of the dividend payout can be smeared out over the option's duration. Another way is to consider the discrete nature of the dividends by subtracting one term for each dividend paid:
 \begin{align}
@@ -536,7 +536,7 @@ In the Black-Scholes equation, parameters $S$, $E$, $r$, $T$ are all assumed to 
 We briefly summarize two simple but important methods to find the zeros of a nonlinear equation. We will denote the equation for the zeros as $F(x^*) = 0$ and our goal is to find $x^*$.
 
 
-\underline{The bisection method} uses the fact that if a continuous function passes a zero, than its sign must flip. So if we find an interval where
+\underline{The bisection method} uses the fact that if a continuous function passes a zero, then its sign must flip. So if we find an interval where
 \begin{align}
     F(x_a)F(x_b) < 0, \qquad \text{where } x_a<x_b,
 \end{align}
@@ -549,7 +549,7 @@ then $x_a<x^*<x_b$. Once we find such an interval, we can now take the midpoint 
     \item Return $x^* \approx \tfrac{1}{2}(x_a + x_b)$.
 \end{enumerate}
 
-With each iteration, the error is reduces by $1/2$ meaning the convergence scales as $\frac{L}{2^{k+1}}$, where $L$ is the original interval length.
+With each iteration, the error is reduced by $1/2$ meaning the convergence scales as $\frac{L}{2^{k+1}}$, where $L$ is the original interval length.
 
 \underline{The Newton-Raphson method} uses the Taylor expansion of the expansion around a starting point $x_0$. We compute a  sequence $x_0,x_1,\dots$ that should converge to $x^*$. The expansion of the function around $x_n$ for a small increment $\delta$ is
 \begin{align}
@@ -618,7 +618,7 @@ and so
 \end{align}
 As we expect, the point $\hat{\sigma}$ is where the function $C(\sigma)$ goes from convex ($C''(\sigma)>0$ for $\hat{\sigma}>\sigma$) to concave ($C''(\sigma)<0$ when $\hat{\sigma}<\sigma$). Starting Newton-Raphson at $\hat{\sigma}$ will ensure convergence.
 
-With Newton-Raphson, the function we are interested in is $F(\sigma) \equiv C(\sigma) - C^*$ and we'll look for $F(\sigma^*) = 0$. For an iteration we have
+With Newton-Raphson, the function we are interested in is $F(\sigma) \equiv C(\sigma) - C^*$, and we'll look for $F(\sigma^*) = 0$. For an iteration we have
 \begin{align}
     \sigma_{n+1} = \sigma_n - \frac{F(\sigma_n)}{F'(\sigma_n)}.
 \end{align}
@@ -651,7 +651,7 @@ which directly generalizes to
 \begin{align}
     0 < \frac{\sigma_{n+1} - \sigma^*}{\sigma_{n} - \sigma^*} < 1
 \end{align}
-for all $n\geq0$. Therefore, the error decreases monotonically as $n$ increases. The same argument holds also for $\hat{\sigma} > \sigma^*$ and we see that choosing $\sigma_0 = \hat{\sigma}$, we are guaranteed convergence.
+for all $n\geq0$. Therefore, the error decreases monotonically as $n$ increases. The same argument holds also for $\hat{\sigma} > \sigma^*$, and we see that choosing $\sigma_0 = \hat{\sigma}$, we are guaranteed convergence.
 
 \section{Finite Difference Methods}
 
@@ -663,7 +663,7 @@ We consider the heat equation in 1D:
 \begin{align}
     \frac{\partial u }{\partial t} = \frac{\partial^2 u}{\partial \partial x^2},
 \end{align}
-for the domain $0\leq x \leq L$ and $0 \leq t \leq T$. We use the initial and boudary conditions
+for the domain $0\leq x \leq L$ and $0 \leq t \leq T$. We use the initial and boundary conditions
 \begin{align}
     u(x,0) = g(x), \quad u(0,T) = a(t), \quad u(L,t) = b(t).
 \end{align}
@@ -687,7 +687,7 @@ and the boundary conditions give
 \begin{align}
     C = 0; \quad kL = n \pi , \; n = 1,2,\dots.
 \end{align}
-Finally use the inital condition to find
+Finally use the initial condition to find
 \begin{align}
     u(x,0 ) = AB \sin \left( \frac{n\pi x}{L} \right) e^{-\frac{n^2 \pi^2}{L^2}t} = g(x) = \sin\left( \frac{\pi x}{L} \right).
 \end{align}
@@ -700,7 +700,7 @@ To make things even simpler, we will choose $\pi = L$ so that
     u(t,x) = \sin (x) e^{-t}.
 \end{align}
 
-\subsubsection{Discertization}
+\subsubsection{Discretization}
 
 To start with the FDM, we first discretize the domain in $N_x$ steps in the x-direction and $N_t$ in the t-direction.
 This means our domain has $(N_x+1,N_t+1)$ points and each discrete step has size $h = L/N_x$ and $k = T/N_t$.
@@ -719,9 +719,9 @@ The second equation comes from using the forward differences of two sets of poin
 \end{align}
 With these approximations, our discretized heat equation becomes
 \begin{align}
-     \frac{u^{i+1}_j - u^i_j }{k} = \frac{u^{i}_{j+1} - 2 u^{i}_{j} + u^i_{j-1}}{h^2}.
+     \frac{u^{i+1}_j - u^i_j }{k} = \frac{u^{i}_{j+1} - 2 u^{i}_{j} + u^i_{j-1}}{h^2},
 \end{align}
-along with the inital condition \[u^0_j = g(jh)\] and boundary conditions \[u^i_0 = a(ik), \quad u^i_{N_x+1} = b(ik)\]
+along with the initial condition \[u^0_j = g(jh)\] and boundary conditions \[u^i_0 = a(ik), \quad u^i_{N_x+1} = b(ik)\]
 We re-arrange the discretized equation so that the next time-step is on the left:
 \begin{align}
     u^{i+1}_j  = \nu u^{i}_{j+1} + (1- 2\nu) u^{i}_{j} + \nu u^i_{j-1}
@@ -736,7 +736,7 @@ at $t=k$ and iterate until we find the solution at $t=T$. We can write the above
     \end{bmatrix}\in \mathbb{Re}^{N_x-1}
 \end{align}
 which spans the interior points (boundaries are set by the boundary conditions). Looking at the form of the RHS, we see that the matrix multiplying
-$\mathbf{u}^i$ must be tridiagonal:
+$\mathbf{u}^i$ must be tri-diagonal:
 \begin{align}
     K = \begin{bmatrix}
         (1- 2 \nu) & \nu & 0 &\dots &\dots && 0 \\

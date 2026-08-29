@@ -1,0 +1,1 @@
+{"rule":"FILE_EXTENSIONS_CASE","sentence":"^\\QSuppose we know the pdf of the random variable \\E(?:Dummy|Ina|Jimmy-|Dummy-|Maniquí-|Maniquíes-|Atrapa-|Dummy\\+|Dummy's\\+)[0-9]+\\Q, and we want to derive the pdf for \\E(?:Dummy|Ina|Jimmy-|Dummy-|Maniquí-|Maniquíes-|Atrapa-|Dummy\\+|Dummy's\\+)[0-9]+\\Q.\\E$"}

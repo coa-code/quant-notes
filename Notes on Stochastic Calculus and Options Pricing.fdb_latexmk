@@ -1,6 +1,6 @@
 # Fdb version 4
-["pdflatex"] 1785011721.57363 "/Users/can/code/quant-project/Notes on Stochastic Calculus and Options Pricing.tex" "Notes on Stochastic Calculus and Options Pricing.pdf" "Notes on Stochastic Calculus and Options Pricing" 1785011722.09529 0
-  "/Users/can/code/quant-project/Notes on Stochastic Calculus and Options Pricing.tex" 1785011721.48009 52192 a02a078fc609bd63d3e3089cd145546b ""
+["pdflatex"] 1787944027.58185 "/Users/can/code/quant-project/Notes on Stochastic Calculus and Options Pricing.tex" "Notes on Stochastic Calculus and Options Pricing.pdf" "Notes on Stochastic Calculus and Options Pricing" 1787944028.07307 0
+  "/Users/can/code/quant-project/Notes on Stochastic Calculus and Options Pricing.tex" 1787944026.77907 52192 9747c71cabcb85b733414faecfc39125 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex7.tfm" 1246382020 1004 54797486969f23fa377b128694d548df ""
   "/usr/local/texlive/2026/texmf-dist/fonts/tfm/public/amsfonts/cmextra/cmex8.tfm" 1246382020 988 bdf658c3bfc2d96d3c8b02cfc1c94c20 ""
@@ -186,9 +186,9 @@
   "/usr/local/texlive/2026/texmf-var/web2c/pdftex/pdflatex.fmt" 1781466293 3656614 67463b925a5252c3ac531bc1952cc902 ""
   "/usr/local/texlive/2026/texmf.cnf" 1774209515 577 648cd9f92f9c0eac486f4c71c85cfbbe ""
   "COAstyle.sty" 1785002285.8386 1392 693a3babcad3d2f155c9b6e538573ff8 ""
-  "Notes on Stochastic Calculus and Options Pricing.aux" 1785011722.0502 3718 7b2355ab66fd37de7a0b66520be9c79b "pdflatex"
-  "Notes on Stochastic Calculus and Options Pricing.out" 1785011722.05056 4220 859c868dd5bf6b7038fdf59873643cf5 "pdflatex"
-  "Notes on Stochastic Calculus and Options Pricing.tex" 1785011721.48009 52192 a02a078fc609bd63d3e3089cd145546b ""
+  "Notes on Stochastic Calculus and Options Pricing.aux" 1787944028.02855 3718 3b597f4c4ec5a88d5bb8ff7e66610a42 "pdflatex"
+  "Notes on Stochastic Calculus and Options Pricing.out" 1787944028.02907 4220 cb70fafd6eceb677c25b0eae20441ff2 "pdflatex"
+  "Notes on Stochastic Calculus and Options Pricing.tex" 1787944026.77907 52192 9747c71cabcb85b733414faecfc39125 ""
   (generated)
   "Notes on Stochastic Calculus and Options Pricing.aux"
   "Notes on Stochastic Calculus and Options Pricing.log"
