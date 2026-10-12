@@ -17,6 +17,8 @@
 
 \maketitle
 
+\tableofcontents
+
 \section{Geometric Brownian Motion}
 
 We will follow a calculus argument for deriving the Geometric Brownian Motion (GBM) for an asset. The model will track the evolution of the asset price $S(t)$ in the time range $0 \leq t \leq T$, but first we will divide the time variable into $L$ steps and define the evolution in discrete time-steps\footnote{The fact that the price at $S(t_{i+1})$ only depends on its value at $S(t_i)$ and not $S(t_{i-1}),\dots$ follows from the efficient market hypothesis.}:
@@ -346,7 +348,7 @@ Fourier transforming back to real space we find
 \begin{align}
     G(\tau,z) = \int^{\infty}_{-\infty} \frac{dk}{2 \pi} e^{-k^2 D \tau} e^{-i k z} &= \int^{\infty}_{-\infty} \frac{dk}{2 \pi} \exp[-Dt\left( k^2  +  \frac{iz}{Dt}k - \frac{z^2}{4 D^2 \tau^2}  \right) ]\exp[-\frac{z^2}{4 D \tau}]\nonumber \\
     &= \exp[-\frac{z^2}{4 D \tau}] \int^{\infty}_{-\infty} \frac{dk'}{2 \pi}e^{-Dt{k'}^2}\nonumber \\
-    G(\tau,z) &= \sqrt{\frac{1}{4 \pi Dt}} \exp[-\frac{z^2}{4 D \tau}]
+    G(\tau,z) &= \sqrt{\frac{1}{4 \pi D\tau}} \exp[-\frac{z^2}{4 D \tau}]
 \end{align}
 where in the third line we used $k' = k + \dfrac{iz}{2Dt}$ and competed the square to convert the integral into a Gaussian.
 
@@ -753,13 +755,149 @@ Note that the first and last rows only have two non-zero elements. This means we
         \nu a(ik) \\ 0 \\ \vdots \\ \vdots \\ 0 \\ \nu b(ik)
     \end{bmatrix} \in \mathbb{R}^{N_x-1}
 \end{align}
-and so the full vector equation is 
+and so the full vector equ ation is 
 \begin{align}
     \mathbf{u}^{i+1} = F \mathbf{u}^i + \mathbf{p}^i.
 \end{align}
 
+\subsection{Backward Difference In Time}
+
+Now consider taking the backward difference in time instead of forward difference.
+\begin{align}
+    \nabla_t u^i_j = \frac{u_j^{i} - u_j^{i-1}}{k},
+\end{align}
+so that the discretized equation becomes
+\begin{align}
+    \frac{u^i_j - u^{i-1}_j}{k} - \frac{u^i_{j+1} - 2 u^i_j + u^i_{j-1}}{h^2} = 0.
+\end{align}
+Now shift the time index by one
+\begin{align}
+    u^{i+1}_j  =  u^{i}_j + \nu \left(u^{i+1}_{j+1} - 2 u^{i+1}_j + u^{i+1}_{j-1}\right)
+\end{align}
+This is the Backward Time, Central Space Difference (BTCS) scheme, and we can write the above in vector form
+\begin{align}
+    B \mathbf{u}^{i+1} = \mathbf{u}^{i} + \mathbf{q}^i \quad \mathrm{for}\quad 0 \geq i \geq N_t - 1.
+\end{align}
+The matrix $B$ is given by
+\begin{align}
+    B = \begin{bmatrix}
+        (1+ 2 \nu) & -\nu & 0 &\dots &\dots && 0 \\
+        -\nu & (1+2\nu) & -\nu & 0 &\ddots &&\vdots \\
+        0 & \ddots & \ddots & \ddots & \ddots && \vdots \\
+        \vdots & \ddots & \ddots & \ddots & \ddots && 0 \\
+        \vdots & \ddots & \ddots & -\nu & (1+2\nu) && -\nu \\
+        0 & \dots & \dots & 0 & -\nu && (1 + 2\nu)
+    \end{bmatrix} \in \mathbb{R}^{(N_x-1)\times (N_x-1)},
+\end{align}
+and $\mathbf{q}^i$ is
+\begin{align}
+    \mathbf{q}^i = \begin{bmatrix}
+        \nu a((i+1)k) \\ 0 \\ \vdots \\ \vdots \\ 0 \\ \nu b((i+1)k)
+    \end{bmatrix} \in \mathbb{R}^{N_x-1}.
+\end{align}
+Now unlike FTCS we can't solve explicitly for $u^{i+1}_j$ in terms of $u^{i}_j$.
+Instead, given $u^{i}_j$'s, we have to solve a linear set of equations to find the $u^{i+1}_j$'s.
+
+\subsection{Stability and the von Neumann condition}
+
+We briefly derive the von Neumann stability condition for FTCS. A finite difference method is stable in the sense
+of von Neumann if we set $u^i_j = \xi^i e^{i\beta j h}$ we have $|\xi| \equiv |\xi^{i+1}/\xi^i| \le 1$ for all $\beta h \in [- \pi , \pi]$.
+The idea is whether numerical errors in one step are amplified in subsequent steps of the numerical method.
+
+For FTCS, we insert the above in the discretized equation
+\begin{align}
+    \xi^{i+1} e^{i \beta j h} &= \nu\xi^i e^{i \beta (j+1) h} + (1-2\nu) \xi^i e^{i \beta j h} + \nu\xi^i e^{i \beta (j-1) h} \nonumber \\
+                     \frac{\xi^{i+1}}{\xi^i}       &= (1-2\nu) + \nu(e^{i\beta h} + e^{- \beta h}) \nonumber \\
+                                                    &= (1-2\nu) + 2 \nu \cos (\beta  h) \nonumber \\ 
+                                                    &= 1 - 4 \nu  \sin^2 \left( \frac{1}{2}\beta h \right).
+\end{align}
+The condition $|\xi|\le 1$ then means we need
+\begin{align}
+    \left| 1 - 4 \nu  \sin^2 \left( \frac{1}{2}\beta h \right)\right|\leq 1,
+\end{align}
+which is
+\begin{align}
+    0 \leq \nu \sin^2 \left( \frac{1}{2}\beta h \right) \leq \frac{1}{2}.
+\end{align}
+For $ \beta h \in [-\pi,\pi]$, $ 0 < \sin^2 \left( \frac{1}{2}\beta h \right) < 1$ so the von Neumann condition can be stated as
+\begin{align}
+    \nu \geq \frac{1}{2}.
+\end{align}
+This means in the FTCS scheme we can't fix $k$ and make $h$ arbitrarily small, this would lead to an unstable solution.
+
+Using the same argument for BTCS leads to
+\begin{align}
+    \xi^{i+1} &= \xi^i + \nu \xi^{i+1} \left(  e^{i \beta h} - 2 + e^{-i \beta h}\right) \nonumber \\
+    \frac{\xi^{i+1}}{\xi^i} &= \frac{1}{1 + 4 \nu \sin^2 \left( \frac{1}{2}\beta h\right) }.
+\end{align}
+Here the denominator is always $>1$ in this domain and therefore BTCS is numerically stable. However since it involves solving linear
+equations at each step, it is usually more computationally intensive than FTCS.
+
+\subsection{Crank-Nicolson Method}
+
+FTCS and BTCS are both of local accuracy $O(k) + O(h^2)$, with the $O(k)$ coming from the first order difference we used for the time derivative.
+The Crank-Nicolson method increases this to $O(k^2)$. One way to implement this is to consider the discretized equation at time $(i + 1/2)k$:
+\begin{align}
+    k^{-1}\delta_t u^{i + \frac{1}{2}}_{j} - h^{-2}\delta^2_x u^{i + \frac{1}{2}}_j = 0.
+\end{align}
+The first term can be written as the central difference of the two surrounding points of our actual grid points, but we need to find a way to re-write the second term.
+The Crank-Nicolson method uses the time average of the second term, which leads to
+\begin{align}
+    k^{-1}\left( u^{i + 1}_{j} - u^{i}_j \right) - h^{-2}\delta^2_x \frac{1}{2}\left(u^{i + 1}_j + u^i_j \right) = 0.
+\end{align}
+The discretized equation is thus
+\begin{align}
+    u^{i+1}_j - u^i_j &= \frac{\nu}{2} \left[ u^{i+1}_{j+1} - 2 u^{i+1}_j + 2 u^{i+1}_{j-1} + u^i_{j+1} - 2 u^i_{j} + u^{i}_{j-1}\right] \nonumber\\
+    - \nu u^{i+1}_{j+1} + 2( 1 + \nu )u^{i+1}_j - \nu u^{i+1}_{j-1}  &= \nu u^i_{j+1} +  2(1-\nu) u^i_j + \nu u^i_{j-1}.
+\end{align}
+This scheme is $O(k^2) + O(h^2)$ in terms of local accuracy and is implicit like BTCS. It can also be derived by taking the average of BTCS and FTCS.
+
+The von Neumann stability analysis leads to 
+\begin{align}
+    \xi = \frac{1-2 \nu \sin^2 \left(\frac{1}{2}\beta h\right)}{1+2 \nu \sin^2 \left(\frac{1}{2}\beta h\right)},
+\end{align}
+which is stable for all $\nu > 0$.
+
+In vectorized form, Crank Nicolson is given by
+\begin{align}
+    \tilde{B} \mathbf{u}^{i+1} = \tilde{F}\mathbf{u}^i + \mathbf{r}^i \quad \mathrm{for} \quad 0 \leq i \leq N_t-1,
+\end{align}
+where we have defined
+\begin{align}
+    \tilde{B} = \begin{bmatrix}
+        (1+  \nu) & -\tfrac{1}{2}\nu & 0 &\dots &\dots && 0 \\
+        -\tfrac{1}{2}\nu & (1+\nu) & -\tfrac{1}{2}\nu & 0 &\ddots &&\vdots \\
+        0 & \ddots & \ddots & \ddots & \ddots && \vdots \\
+        \vdots & \ddots & \ddots & \ddots & \ddots && 0 \\
+        \vdots & \ddots & \ddots & -\tfrac{1}{2}\nu & (1+\nu) && -\tfrac{1}{2}\nu \\
+        0 & \dots & \dots & 0 & -\tfrac{1}{2}\nu && (1 + \nu)
+    \end{bmatrix} \in \mathbb{R}^{(N_x-1)\times (N_x-1)}, \\ \\
+    \tilde{F} = \begin{bmatrix}
+        (1 -  \nu) & \tfrac{1}{2}\nu & 0 &\dots &\dots && 0 \\
+        \tfrac{1}{2}\nu & (1- \nu) & \tfrac{1}{2}\nu & 0 &\ddots &&\vdots \\
+        0 & \ddots & \ddots & \ddots & \ddots && \vdots \\
+        \vdots & \ddots & \ddots & \ddots & \ddots && 0 \\
+        \vdots & \ddots & \ddots & \tfrac{1}{2}\nu & (1-\nu) && \tfrac{1}{2}\nu \\
+        0 & \dots & \dots & 0 & \tfrac{1}{2}\nu && (1 - \nu)
+    \end{bmatrix} \in \mathbb{R}^{(N_x-1)\times (N_x-1)}, 
+\end{align}
+and 
+\begin{align}
+    \mathbf{r}^i = \begin{bmatrix}
+        \frac{1}{2}\nu\left( a(ik) + a((i+1)k)\right) \\
+        0 \\
+        \vdots \\
+        \vdots \\
+        0 \\
+        \frac{1}{2}\nu \left(b(ik) + b((i+1)k)\right)
+    \end{bmatrix}.
+\end{align}
+
+
+\section{Finite Difference Methods for the Black-Scholes Equation}
 
 \pagebreak
+
 
 \appendix
 

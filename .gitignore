@@ -2,3 +2,8 @@
 *.log
 *.df_latexmk
 *.aux
+*.toc
+*.synctex.gz
+*.fls
+*.fdb.latexmk
+/.vscode/
