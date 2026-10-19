@@ -254,7 +254,17 @@ Finally since $S$ is unbounded from above, we have an $S\to \infty$ type conditi
 \end{align}
 One can also simplify this further to $C(S,t) \approx S$ with an error of $O(E)$. Practically, this means that if $S$ gets too big, it dwarfs the strike price and $C(S,t)$ tends to S.
 
+The corresponding final-time and boundary conditions for a put option are
+\begin{align}
+    P(S,T) &= \max(E-S(T), 0),\\
+    P(0,t) &= Ee^{-r(T-t)} \quad \text{for all } 0 \leq t \leq T,\\
+    P(S,t) &\approx 0 \quad \text{for large }S. 
+\end{align}
+The second condition comes from the fact that if the asset price hits zero at any point in time, the value of the put is maximized at $E$, and we discount
+starting from that point with rate $r$. The last condition follows from the payout function of the put option.
+
 \subsection{Solution of the Black-Scholes PDE}
+\label{subsec:Solution of the Black-Scholes PDE}
 
 In this section we go over the analytical solution of the Black-Scholes PDE. We want to solve
 \begin{align}
@@ -740,7 +750,7 @@ at $t=k$ and iterate until we find the solution at $t=T$. We can write the above
 which spans the interior points (boundaries are set by the boundary conditions). Looking at the form of the RHS, we see that the matrix multiplying
 $\mathbf{u}^i$ must be tri-diagonal:
 \begin{align}
-    K = \begin{bmatrix}
+    F = \begin{bmatrix}
         (1- 2 \nu) & \nu & 0 &\dots &\dots && 0 \\
         \nu & (1-2\nu) & \nu & 0 &\ddots &&\vdots \\
         0 & \ddots & \ddots & \ddots & \ddots && \vdots \\
@@ -755,7 +765,7 @@ Note that the first and last rows only have two non-zero elements. This means we
         \nu a(ik) \\ 0 \\ \vdots \\ \vdots \\ 0 \\ \nu b(ik)
     \end{bmatrix} \in \mathbb{R}^{N_x-1}
 \end{align}
-and so the full vector equ ation is 
+and so the full vector equation is 
 \begin{align}
     \mathbf{u}^{i+1} = F \mathbf{u}^i + \mathbf{p}^i.
 \end{align}
@@ -896,6 +906,99 @@ and
 
 \section{Finite Difference Methods for the Black-Scholes Equation}
 
+In this section we use Finite Difference to solve the Black-Scholes Equation for a European calls and puts.
+
+Our starting point is the Black-Scholes equation
+\begin{align}
+    \frac{\partial V}{\partial t} + \frac{1}{2}\sigma^2 S^2 \frac{\partial^2 V}{\partial^2 S} + r S \frac{\partial V}{\partial S} - rV = 0.
+\end{align}
+For a European call option, we have the final-time and boundary conditions
+\begin{align}
+    C(S,T) &= \max ( S(T) - E,0), \\
+    C(0,t) &= 0 \quad \text{for all } 0 \leq t \leq T, \\
+    C(S,t) &\approx S - E e^{-r(T-t)} \quad \text{for large }S,
+ \end{align}
+and for a European put option we have
+\begin{align}
+    P(S,T) &= \max ( E - S(T),0), \\
+    P(0,t) &= E e^{-r(T-t)} \quad \text{for all } 0 \leq t \leq T, \\
+    P(S,t) &\approx 0 \quad \text{for large }S,
+\end{align}
+As in the derivation of the analytical solution in Section \ref{subsec:Solution of the Black-Scholes PDE}, we can convert this equation 
+into an initial time problem with the transformation $t = T - \tau$:
+\begin{align}
+    \frac{\partial V}{\partial \tau} - \frac{1}{2}\sigma^2 S^2 \frac{\partial^2 V}{\partial^2 S} - r S \frac{\partial V}{\partial S} + rV = 0.
+\end{align}
+The initial time condition for the call and put options then become
+\begin{align}
+    C(S,0) = \max ( S(0) - E,0), \\
+    P(S,0) = \max(E - S(0),0).
+\end{align}
+For the boundary conditions we need to truncate the domain of the asset price at a large value $L$ in place of infinity. Thus, we write
+\begin{align}
+    C(0,\tau) = 0,\\
+    C(L,\tau) = L - E e^{-r\tau}
+\end{align}
+for call options and
+\begin{align}
+    P(0,\tau) = Ee^{-r\tau},\\
+    P(L,\tau) = 0
+\end{align}
+for put options.
+
+Now we discretize the Black-Scholes Equation. Defining the vector
+\begin{align}
+    \mathbf{V}^i \equiv \begin{bmatrix}
+        V_1^i \\ V_2^i \\ \vdots \\ \vdots \\ V^i_{N_x - 1} 
+    \end{bmatrix} \in \mathbb{R}^{N_x-1},
+\end{align}
+the FTCS version is
+\begin{align}
+    \frac{\left( V^{i+1}_j - V^{i}_j\right)}{k} - \frac{1}{2}\sigma^2 (jh)^2 \frac{\left(V^i_{j+1} - 2 V^i_{j} + V^i_{j-1}\right)}{h^2} - rjh \frac{\left(V^i_{j+1} - V^i_{j-1}\right)}{2h} + r V^i_j = 0.
+\end{align}
+Re-arranging the terms we get
+\begin{align}
+    V^{i+1}_{j} &= \frac{k}{2}\left[\sigma^2j^2 + rj\right] V^i_{j+1} + \left[1 - rk - k \sigma^2 j^2 \right]V^i_{j} + \frac{k}{2}\left[\sigma^2 j^2 - rj \right]V^i_{j-1}.
+\label{eq:FTCS_rearranged}
+\end{align}
+In vectorized form we can write
+\begin{align}
+    \mathbf{V}^{i+1} = F \mathbf{V}^i + \mathbf{p}^i \quad \text{for } 0 \leq i \leq N_t-1,
+\end{align}
+where
+\begin{align}
+    \mathbf{p}^i = \begin{bmatrix}
+        \dfrac{k}{2}\left[ \sigma^2 - r\right]V^i_0 \\
+        \vdots \\
+        \vdots \\
+        \dfrac{k}{2}\left[\sigma^2 (N_x -1)^2 + r(N_x -1)\right]V^i_{N_x}
+    \end{bmatrix},
+\end{align}
+and $F$ follows from \eqref{eq:FTCS_rearranged}.
+
+The BTCS version is
+\begin{align}
+    \frac{\left( V^{i+1}_j - V^{i}_j\right)}{k} - \frac{1}{2}\sigma^2 (jh)^2 \frac{\left(V^{i+1}_{j+1} - 2 V^{i+1}_{j} + V^{i+1}_{j-1}\right)}{ h^2} - rjh \frac{\left(V^{i+1}_{j+1} - V^{i+1}_{j-1}\right)}{2h} + r V^{i+1}_j = 0.
+\end{align}
+The re-arranged BTCS is
+\begin{align}
+    -\frac{k}{2}\left[\sigma^2 j^2 + rj \right]V^{i+1}_{j+1} +  \left[ 1 + kr +   k \sigma^2 j^2  \right]V^{i+1}_j - \frac{k}{2}\left[\sigma^2 j^2 - rj \right]V^{i+1}_{j-1}  &= V^i_j.
+\end{align}
+We can express this in vector form,
+\begin{align}
+    B \mathbf{V}^{i+1} = \mathbf{V}^i + \mathbf{q}^i,
+\end{align}
+where
+\begin{align}
+    \mathbf{q}^i &= \begin{bmatrix}
+        \frac{k}{2}\left[ \sigma^2 -r \right] V^{i+1}_0 \\
+        \vdots \\
+        \vdots \\
+        \frac{k}{2}\left[ \sigma^2(N_x-1)^2 + r (N_x-1)\right]V^{i+1}_{N_x}
+    \end{bmatrix}
+\end{align}
+
+
 \pagebreak
 
 
@@ -903,7 +1006,7 @@ and
 
 \section{Variable Change for Probability Distributions}\label{AppVarChange}
 
-Suppose we know the pdf of the random variable $X$, and we want to derive the pdf for $Y = g(X)$. Assuming that the mapping from $X$ to $Y$ is monotonically increasing, we have:
+Suppose we know the probability distribution function of the random variable $X$, and we want to derive the pdf for $Y = g(X)$. Assuming that the mapping from $X$ to $Y$ is monotonically increasing, we have:
 \begin{align}
     P\left( Y \leq y \right) &= P\left( g(X)\leq y \right)\nonumber \\
                             &= P\left( X \leq g^{-1}(y) \right) \nonumber \\
